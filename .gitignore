@@ -1,0 +1,15 @@
+# Archivos de estado y caché de OpenTofu/Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Variables con valores sensibles (se mantiene .example)
+*.tfvars
+!*.tfvars.example
+
+# Llaves privadas y logs temporales
+*.pem
+*.key
+*_key
+evidencia-failover.log

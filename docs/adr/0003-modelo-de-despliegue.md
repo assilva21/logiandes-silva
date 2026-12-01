@@ -36,3 +36,7 @@ Adoptaremos un modelo híbrido: plataforma web, APIs, colas y PostgreSQL en AWS 
 
 Se verificará mediante el despliegue en `us-east-1` (Tarea 2) y auditoría de cifrado/seguridad (Tarea 4).
 
+## Actualización (Entregable 2 — 2026-12-01)
+- **Subredes públicas Multi-AZ:** Se despliegan 2 subredes públicas (`10.0.1.0/24` y `10.0.2.0/24` en `us-east-1a` y `us-east-1b`) por requisito técnico del Application Load Balancer en AWS, además de 2 subredes privadas de aplicación (`10.0.10.0/24`, `10.0.11.0/24`) y 1 subred de datos aislada sin ruta a Internet (`10.0.20.0/24`).
+- **Acceso endurecido:** Se adopta un Bastión en subred pública con SSH restringido a la IP `/32` del administrador y salto ProxyJump (`ssh -J`) hacia los nodos privados, deshabilitando `root` y contraseñas vía `cloud-init`.
+- **Gestión IaC:** Toda la infraestructura se provisiona con OpenTofu usando estado remoto cifrado en Amazon S3 (`use_lockfile = true`).
