@@ -1,0 +1,62 @@
+scope: logiandes-pg-cluster
+namespace: /db/
+name: pg-1  # En los otros nodos cambiar a pg-2 y pg-3
+
+restapi:
+  listen: 0.0.0.0:8008
+  connect_address: 10.0.20.11:8008  # IP privada del nodo en subred de datos
+
+etcd3:
+  hosts:
+    - 10.0.20.11:2379
+    - 10.0.20.12:2379
+    - 10.0.20.13:2379
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 1048576
+    # Para la prueba SÍNCRONA cambiar synchronous_mode a true
+    synchronous_mode: false
+    synchronous_mode_strict: false
+    synchronous_node_count: 1
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        max_connections: 200
+        wal_level: replica
+        hot_standby: "on"
+        wal_keep_size: 256MB
+        wal_log_hints: "on"          # Obligatorio para pg_rewind
+        archive_mode: "on"
+        archive_command: "pgbackrest --stanza=logiandes archive-push %p"
+        archive_timeout: 60
+        password_encryption: scram-sha-256
+        ssl: "on"
+        ssl_cert_file: /etc/postgresql/ssl/server.crt
+        ssl_key_file: /etc/postgresql/ssl/server.key
+        ssl_min_protocol_version: TLSv1.2
+        synchronous_commit: "on"
+      pg_hba:
+        - local all postgres peer
+        - hostssl replication replicator 10.0.20.0/24 scram-sha-256
+        - hostssl all all 10.0.10.0/24 scram-sha-256
+        - hostssl all all 10.0.11.0/24 scram-sha-256
+        - hostssl all all 10.0.20.0/24 scram-sha-256
+        - host all all 0.0.0.0/0 reject
+
+postgresql:
+  listen: 0.0.0.0:5432
+  connect_address: 10.0.20.11:5432
+  data_dir: /var/lib/postgresql/16/main
+  bin_dir: /usr/lib/postgresql/16/bin
+  authentication:
+    replication:
+      username: replicator
+      password: "${PATRONI_REPLICATION_PASSWORD}"
+    superuser:
+      username: postgres
+      password: "${PATRONI_SUPERUSER_PASSWORD}"

@@ -13,3 +13,9 @@
 *.key
 *_key
 evidencia-failover.log
+
+# Secretos de capa de datos (Tarea 3)
+data/pgbackrest.conf
+*.crt
+*.key
+ultimo_ack.txt
