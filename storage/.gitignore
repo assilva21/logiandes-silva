@@ -1,0 +1,6 @@
+certs/*.key
+certs/*.srl
+vault-data/*
+!vault-data/.gitkeep
+certs-minio/*.key
+kes-config/kes-server.yml

@@ -1,0 +1,96 @@
+services:
+  vault:
+    image: hashicorp/vault:1.17
+    container_name: t4-vault
+    cpus: 0.20
+    mem_limit: 256m
+    cap_add: [IPC_LOCK]
+    ports: ["8200:8200"]
+    volumes: ["./vault-data:/vault/file", "./vault-config/config.hcl:/vault/config/config.hcl:ro", "./certs:/certs:ro"]
+    command: vault server -config=/vault/config/config.hcl
+  kes:
+    image: quay.io/minio/kes:latest
+    container_name: t4-kes
+    cpus: 0.20
+    mem_limit: 200m
+    ports: ["7373:7373"]
+    volumes: ["./certs:/certs:ro", "./kes-config/kes-server.yml:/etc/kes/server.yml:ro"]
+    command: server --config=/etc/kes/server.yml
+    depends_on: [vault]
+  minio1:
+    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    container_name: t4-minio1
+    hostname: minio1
+    cpus: 0.25
+    mem_limit: 350m
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      - MINIO_ROOT_USER=logiandes_admin
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MINIO_KMS_KES_ENDPOINT=https://kes:7373
+      - MINIO_KMS_KES_KEY_FILE=/certs/client.key
+      - MINIO_KMS_KES_CERT_FILE=/certs/client.crt
+      - MINIO_KMS_KES_CAPATH=/certs/ca.crt
+      - MINIO_KMS_KES_KEY_NAME=clave-maestra-v2
+      - GOMEMLIMIT=200MiB
+    volumes: ["./disk1:/data", "./certs-minio:/certs-minio:ro", "./certs:/certs:ro"]
+    command: server --certs-dir /certs-minio https://minio{1...4}:9000/data --console-address ":9001"
+    depends_on: [kes]
+  minio2:
+    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    container_name: t4-minio2
+    hostname: minio2
+    cpus: 0.25
+    mem_limit: 350m
+    environment:
+      - MINIO_ROOT_USER=logiandes_admin
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MINIO_KMS_KES_ENDPOINT=https://kes:7373
+      - MINIO_KMS_KES_KEY_FILE=/certs/client.key
+      - MINIO_KMS_KES_CERT_FILE=/certs/client.crt
+      - MINIO_KMS_KES_CAPATH=/certs/ca.crt
+      - MINIO_KMS_KES_KEY_NAME=clave-maestra-v2
+      - GOMEMLIMIT=200MiB
+    volumes: ["./disk2:/data", "./certs-minio:/certs-minio:ro", "./certs:/certs:ro"]
+    command: server --certs-dir /certs-minio https://minio{1...4}:9000/data --console-address ":9001"
+    depends_on: [kes]
+  minio3:
+    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    container_name: t4-minio3
+    hostname: minio3
+    cpus: 0.25
+    mem_limit: 350m
+    environment:
+      - MINIO_ROOT_USER=logiandes_admin
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MINIO_KMS_KES_ENDPOINT=https://kes:7373
+      - MINIO_KMS_KES_KEY_FILE=/certs/client.key
+      - MINIO_KMS_KES_CERT_FILE=/certs/client.crt
+      - MINIO_KMS_KES_CAPATH=/certs/ca.crt
+      - MINIO_KMS_KES_KEY_NAME=clave-maestra-v2
+      - GOMEMLIMIT=200MiB
+    volumes: ["./disk3:/data", "./certs-minio:/certs-minio:ro", "./certs:/certs:ro"]
+    command: server --certs-dir /certs-minio https://minio{1...4}:9000/data --console-address ":9001"
+    depends_on: [kes]
+  minio4:
+    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    container_name: t4-minio4
+    hostname: minio4
+    cpus: 0.25
+    mem_limit: 350m
+    environment:
+      - MINIO_ROOT_USER=logiandes_admin
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MINIO_KMS_KES_ENDPOINT=https://kes:7373
+      - MINIO_KMS_KES_KEY_FILE=/certs/client.key
+      - MINIO_KMS_KES_CERT_FILE=/certs/client.crt
+      - MINIO_KMS_KES_CAPATH=/certs/ca.crt
+      - MINIO_KMS_KES_KEY_NAME=clave-maestra-v2
+      - GOMEMLIMIT=200MiB
+    volumes: ["./disk4:/data", "./certs-minio:/certs-minio:ro", "./certs:/certs:ro"]
+    command: server --certs-dir /certs-minio https://minio{1...4}:9000/data --console-address ":9001"
+    depends_on: [kes]
+networks:
+  default:
+    name: lab-logiandes_datos_net
+    external: true

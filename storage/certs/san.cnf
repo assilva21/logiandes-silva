@@ -1,0 +1,17 @@
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+prompt = no
+[req_distinguished_name]
+CN = minio1
+[v3_req]
+subjectAltName = @alt_names
+[alt_names]
+DNS.1 = localhost
+DNS.2 = minio1
+DNS.3 = minio2
+DNS.4 = minio3
+DNS.5 = minio4
+DNS.6 = kes
+DNS.7 = vault
+IP.1 = 127.0.0.1

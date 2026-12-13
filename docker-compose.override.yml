@@ -1,0 +1,16 @@
+services:
+  etcd:
+    cpus: 0.15
+    mem_limit: 128m
+    command: >
+      etcd --name etcd0 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379
+      --advertise-client-urls http://10.0.20.25:2379
+    networks:
+      datos_net:
+        ipv4_address: 10.0.20.25
+  minio: { cpus: 0.15, mem_limit: 128m }
+  pg-1:
+    cpus: 0.40
+    mem_limit: 512m
+    volumes: ["./storage/certs/ca.crt:/etc/pgbackrest/ca.crt:ro"]
