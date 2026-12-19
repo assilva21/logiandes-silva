@@ -1,0 +1,297 @@
+{
+  "services": {
+    "pedidos": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-pedidos",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/pedidos.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "128m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ],
+      "ports": [
+        "127.0.0.1:8080:8080"
+      ],
+      "build": "."
+    },
+    "relevo-outbox": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-relevo-outbox",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/relevo_outbox.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "RMQ_USER": "svc_pedidos"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "rastreo-1": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-rastreo-1",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/consumidor_dominio.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "DOMAIN": "rastreo",
+        "QUEUE_NAME": "q.rastreo",
+        "RMQ_USER": "svc_rastreo",
+        "RMQ_PASS": "${RMQ_PASS_RASTREO}"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "rastreo-2": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-rastreo-2",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/consumidor_dominio.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "DOMAIN": "rastreo",
+        "QUEUE_NAME": "q.rastreo",
+        "RMQ_USER": "svc_rastreo",
+        "RMQ_PASS": "${RMQ_PASS_RASTREO}"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "facturacion-1": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-facturacion-1",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/consumidor_dominio.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "DOMAIN": "facturacion",
+        "QUEUE_NAME": "q.facturacion",
+        "RMQ_USER": "svc_facturacion",
+        "RMQ_PASS": "${RMQ_PASS_FACTURACION}"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "facturacion-2": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-facturacion-2",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/consumidor_dominio.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "DOMAIN": "facturacion",
+        "QUEUE_NAME": "q.facturacion",
+        "RMQ_USER": "svc_facturacion",
+        "RMQ_PASS": "${RMQ_PASS_FACTURACION}"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "notificaciones-1": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-notificaciones-1",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/consumidor_dominio.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "DOMAIN": "notificaciones",
+        "QUEUE_NAME": "q.notificaciones",
+        "RMQ_USER": "svc_notificaciones",
+        "RMQ_PASS": "${RMQ_PASS_NOTIFICACIONES}"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "orquestador-saga": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-orquestador-saga",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/orquestador_saga.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "worker-credito": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-worker-credito",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/saga_workers.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "ROLE": "credito"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    },
+    "worker-vehiculos": {
+      "image": "logiandes-svc:1.0",
+      "container_name": "svc-worker-vehiculos",
+      "command": [
+        "python",
+        "-u",
+        "/app/apps/saga_workers.py"
+      ],
+      "env_file": [
+        "./.env"
+      ],
+      "environment": {
+        "RMQ_HOSTS": "rmq-1,rmq-2,rmq-3",
+        "RMQ_PORT": "5671",
+        "RMQ_VHOST": "/logiandes",
+        "CA_CERT": "/certs/ca.crt",
+        "ROLE": "vehiculos"
+      },
+      "volumes": [
+        "./ca.crt:/certs/ca.crt:ro"
+      ],
+      "mem_limit": "96m",
+      "restart": "unless-stopped",
+      "networks": [
+        "datos_net"
+      ]
+    }
+  },
+  "networks": {
+    "datos_net": {
+      "name": "lab-logiandes_datos_net",
+      "external": true
+    }
+  }
+}

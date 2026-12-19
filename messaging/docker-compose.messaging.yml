@@ -1,0 +1,135 @@
+{
+  "services": {
+    "rmq-1": {
+      "image": "rabbitmq:4.4.2-management",
+      "container_name": "rmq-1",
+      "hostname": "rmq-1",
+      "user": "999:999",
+      "mem_limit": "640m",
+      "environment": {
+        "RABBITMQ_NODENAME": "rabbit@rmq-1"
+      },
+      "ports": [
+        "127.0.0.1:5671:5671",
+        "127.0.0.1:15671:15671",
+        "127.0.0.1:15692:15692"
+      ],
+      "volumes": [
+        "rmq1_data:/var/lib/rabbitmq/mnesia",
+        "./.erlang.cookie:/var/lib/rabbitmq/.erlang.cookie:ro",
+        "./enabled_plugins:/etc/rabbitmq/enabled_plugins:ro",
+        "./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro",
+        "./definitions-topologia.json:/etc/rabbitmq/definitions-topologia.json:ro",
+        "./certs/ca.crt:/etc/rabbitmq/certs/ca.crt:ro",
+        "./certs/server.crt:/etc/rabbitmq/certs/server.crt:ro",
+        "./certs/server.key:/etc/rabbitmq/certs/server.key:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "rabbitmq-diagnostics",
+          "-q",
+          "check_running"
+        ],
+        "interval": "15s",
+        "timeout": "10s",
+        "retries": 10,
+        "start_period": "30s"
+      },
+      "networks": {
+        "datos_net": {
+          "ipv4_address": "10.0.20.51"
+        }
+      }
+    },
+    "rmq-2": {
+      "image": "rabbitmq:4.4.2-management",
+      "container_name": "rmq-2",
+      "hostname": "rmq-2",
+      "user": "999:999",
+      "mem_limit": "640m",
+      "environment": {
+        "RABBITMQ_NODENAME": "rabbit@rmq-2"
+      },
+      "ports": [
+        "127.0.0.1:15672:15671"
+      ],
+      "volumes": [
+        "rmq2_data:/var/lib/rabbitmq/mnesia",
+        "./.erlang.cookie:/var/lib/rabbitmq/.erlang.cookie:ro",
+        "./enabled_plugins:/etc/rabbitmq/enabled_plugins:ro",
+        "./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro",
+        "./certs/ca.crt:/etc/rabbitmq/certs/ca.crt:ro",
+        "./certs/server.crt:/etc/rabbitmq/certs/server.crt:ro",
+        "./certs/server.key:/etc/rabbitmq/certs/server.key:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "rabbitmq-diagnostics",
+          "-q",
+          "check_running"
+        ],
+        "interval": "15s",
+        "timeout": "10s",
+        "retries": 10,
+        "start_period": "30s"
+      },
+      "networks": {
+        "datos_net": {
+          "ipv4_address": "10.0.20.52"
+        }
+      }
+    },
+    "rmq-3": {
+      "image": "rabbitmq:4.4.2-management",
+      "container_name": "rmq-3",
+      "hostname": "rmq-3",
+      "user": "999:999",
+      "mem_limit": "640m",
+      "environment": {
+        "RABBITMQ_NODENAME": "rabbit@rmq-3"
+      },
+      "ports": [
+        "127.0.0.1:15673:15671"
+      ],
+      "volumes": [
+        "rmq3_data:/var/lib/rabbitmq/mnesia",
+        "./.erlang.cookie:/var/lib/rabbitmq/.erlang.cookie:ro",
+        "./enabled_plugins:/etc/rabbitmq/enabled_plugins:ro",
+        "./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro",
+        "./certs/ca.crt:/etc/rabbitmq/certs/ca.crt:ro",
+        "./certs/server.crt:/etc/rabbitmq/certs/server.crt:ro",
+        "./certs/server.key:/etc/rabbitmq/certs/server.key:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "rabbitmq-diagnostics",
+          "-q",
+          "check_running"
+        ],
+        "interval": "15s",
+        "timeout": "10s",
+        "retries": 10,
+        "start_period": "30s"
+      },
+      "networks": {
+        "datos_net": {
+          "ipv4_address": "10.0.20.53"
+        }
+      }
+    }
+  },
+  "volumes": {
+    "rmq1_data": {},
+    "rmq2_data": {},
+    "rmq3_data": {}
+  },
+  "networks": {
+    "datos_net": {
+      "name": "lab-logiandes_datos_net",
+      "external": true
+    }
+  }
+}

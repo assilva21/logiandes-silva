@@ -19,3 +19,17 @@ data/pgbackrest.conf
 *.crt
 *.key
 ultimo_ack.txt
+# Entregable 5 - Mensajeria y microservicios
+.env
+**/.env
+!.env.example
+!**/.env.example
+.erlang.cookie
+**/.erlang.cookie
+*.key
+*.pem
+*.srl
+*.log
+*.tar.gz
+__pycache__/
+*.pyc

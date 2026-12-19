@@ -1,0 +1,24 @@
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+prompt = no
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+prompt = no
+[req_distinguished_name]
+CN = rmq-1
+[v3_req]
+basicConstraints = CA:FALSE
+keyUsage = digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+[alt_names]
+DNS.1 = rmq-1
+DNS.2 = rmq-2
+DNS.3 = rmq-3
+DNS.4 = localhost
+IP.1 = 10.0.20.51
+IP.2 = 10.0.20.52
+IP.3 = 10.0.20.53
+IP.4 = 127.0.0.1
