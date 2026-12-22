@@ -1,0 +1,41 @@
+﻿apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: logiandes-slo-burn-rate
+  namespace: logiandes
+spec:
+  groups:
+    - name: logiandes.slo
+      rules:
+        - alert: LogiAndesErrorBudgetFastBurn
+          expr: |
+            (
+              sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",status=~"5.."}[5m]))
+              /
+              sum(rate(http_server_request_duration_seconds_count{namespace="logiandes"}[5m]))
+            ) > (14.4 * 0.001)
+            and
+            (
+              sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",status=~"5.."}[1h]))
+              /
+              sum(rate(http_server_request_duration_seconds_count{namespace="logiandes"}[1h]))
+            ) > (14.4 * 0.001)
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Consumo rapido de presupuesto de error en API pedidos"
+            runbook: "observability/runbook-slo.md"
+        - alert: LogiAndesErrorBudgetSlowBurn
+          expr: |
+            (
+              sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",status=~"5.."}[6h]))
+              /
+              sum(rate(http_server_request_duration_seconds_count{namespace="logiandes"}[6h]))
+            ) > (6 * 0.001)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Consumo sostenido de presupuesto de error en API pedidos"
+            runbook: "observability/runbook-slo.md"

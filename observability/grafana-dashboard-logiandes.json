@@ -1,0 +1,13 @@
+﻿{
+  "title": "LogiAndes - Operacion basada en SLO",
+  "tags": ["logiandes", "slo", "rda1", "rda2", "rda3"],
+  "timezone": "browser",
+  "panels": [
+    { "id": 1, "title": "Disponibilidad API pedidos (SLI)", "type": "stat" },
+    { "id": 2, "title": "Latencia p95 API pedidos (<400 ms)", "type": "timeseries" },
+    { "id": 3, "title": "Tasa de error 5xx y Presupuesto restante", "type": "gauge" },
+    { "id": 4, "title": "Longitud de colas RabbitMQ y DLQ", "type": "timeseries" },
+    { "id": 5, "title": "Replicas activas por servicio (HPA / KEDA)", "type": "timeseries" },
+    { "id": 6, "title": "Trafico bloqueado WAF (403) y Rate Limit (429)", "type": "timeseries" }
+  ]
+}
