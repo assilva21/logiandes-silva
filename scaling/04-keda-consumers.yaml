@@ -1,0 +1,76 @@
+﻿apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-auth
+  namespace: logiandes
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: rabbitmq-creds
+      key: host
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: keda-facturacion
+  namespace: logiandes
+spec:
+  scaleTargetRef:
+    name: facturacion
+  minReplicaCount: 0
+  maxReplicaCount: 2
+  pollingInterval: 15
+  cooldownPeriod: 120
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: q.facturacion
+        mode: QueueLength
+        value: "20"
+      authenticationRef:
+        name: rabbitmq-auth
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: keda-notificaciones
+  namespace: logiandes
+spec:
+  scaleTargetRef:
+    name: notificaciones
+  minReplicaCount: 0
+  maxReplicaCount: 2
+  pollingInterval: 15
+  cooldownPeriod: 120
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: q.notificaciones
+        mode: QueueLength
+        value: "20"
+      authenticationRef:
+        name: rabbitmq-auth
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: keda-rastreo
+  namespace: logiandes
+spec:
+  scaleTargetRef:
+    name: rastreo
+  minReplicaCount: 1
+  maxReplicaCount: 2
+  pollingInterval: 15
+  cooldownPeriod: 180
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: q.rastreo
+        mode: QueueLength
+        value: "20"
+      authenticationRef:
+        name: rabbitmq-auth

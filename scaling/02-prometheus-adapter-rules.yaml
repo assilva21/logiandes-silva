@@ -1,0 +1,12 @@
+﻿rules:
+  - seriesQuery: 'http_server_request_duration_seconds_count{namespace!="",pod!=""}'
+    resources:
+      overrides:
+        namespace:
+          resource: namespace
+        pod:
+          resource: pod
+    name:
+      matches: "^(.*)_seconds_count$"
+      as: "http_requests_per_second"
+    metricsQuery: 'sum(rate(<<.Series>>{<<.LabelMatchers>>}[2m])) by (<<.GroupBy>>)'
